@@ -101,7 +101,6 @@ abstract final class AppTheme {
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
-      sliderTheme: const SliderThemeData(showValueIndicator: ShowValueIndicator.onDrag),
       dividerTheme: DividerThemeData(color: (dark ? Colors.white : Colors.black).withValues(alpha: 0.08)),
     );
   }
