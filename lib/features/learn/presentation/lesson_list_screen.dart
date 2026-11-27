@@ -38,7 +38,7 @@ class LessonListScreen extends ConsumerWidget {
               onTap: () => pushPage(context, LessonPlayerScreen(lesson: l, completionRef: ref0)),
               child: Row(
                 children: [
-                  IconBadge(icon: iconFor(l.icon), gradient: AppColors.gradientFor(i)),
+                  IconBadge(icon: iconFor(l.icon)),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -46,15 +46,10 @@ class LessonListScreen extends ConsumerWidget {
                       children: [
                         Text(l.title, style: t.titleMedium),
                         Text(l.subtitle, style: t.bodySmall),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            Pill(label: ['', 'Beginner', 'Intermediate', 'Advanced'][l.level.clamp(1, 3)], color: AppColors.cyan),
-                            const SizedBox(width: 6),
-                            Pill(label: '${l.steps.length} steps', color: AppColors.primary),
-                            const SizedBox(width: 6),
-                            Pill(label: '+${l.xp} XP', color: AppColors.amber),
-                          ],
+                        const SizedBox(height: 4),
+                        Text(
+                          '${['', 'Beginner', 'Intermediate', 'Advanced'][l.level.clamp(1, 3)]} · ${l.steps.length} steps · +${l.xp} XP',
+                          style: t.labelSmall,
                         ),
                       ],
                     ),

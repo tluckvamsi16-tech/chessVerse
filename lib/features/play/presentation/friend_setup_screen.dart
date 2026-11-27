@@ -5,7 +5,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/nav.dart';
 import '../../../core/widgets/glass.dart';
 import '../../profile/application/profile_controller.dart';
-import '../../settings/application/settings_controller.dart';
 import '../application/friend_game_controller.dart';
 import '../domain/time_control.dart';
 import 'friend_game_screen.dart';
@@ -24,8 +23,8 @@ class _FriendSetupScreenState extends ConsumerState<FriendSetupScreen> {
   TimeControl _control = TimeControl.presets[3];
   double _customMin = 10;
   double _customInc = 5;
-  PnpLayout _layout = PnpLayout.rotate;
-  late bool _handoff = ref.read(settingsProvider).pnpHandoffScreen;
+  PnpLayout _layout = PnpLayout.faceToFace;
+  bool _handoff = false;
 
   static const _categories = ['Blitz', 'Rapid', 'Classical', 'Custom', 'No clock'];
 
@@ -67,7 +66,7 @@ class _FriendSetupScreenState extends ConsumerState<FriendSetupScreen> {
           GlassCard(
             child: Row(
               children: [
-                const IconBadge(icon: Icons.phone_iphone_rounded, gradient: AppColors.warmGradient),
+                const IconBadge(icon: Icons.phone_iphone_rounded),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text('Pass & Play: two players, one phone. White moves, then hands the phone to Black.',

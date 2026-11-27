@@ -112,7 +112,7 @@ class _GlassNavBar extends StatelessWidget {
         filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
         child: Container(
           decoration: BoxDecoration(
-            color: dark ? const Color(0xFF0D1330).withValues(alpha: 0.72) : Colors.white.withValues(alpha: 0.8),
+            color: dark ? const Color(0xFF0F1014).withValues(alpha: 0.94) : Colors.white.withValues(alpha: 0.92),
             border: Border(top: BorderSide(color: (dark ? Colors.white : Colors.black).withValues(alpha: 0.08))),
           ),
           child: SafeArea(
@@ -184,17 +184,18 @@ class _AchievementToastState extends State<_AchievementToast> with SingleTickerP
           child: Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [a.color, AppColors.primary]),
+              color: AppColors.surfaceDark2,
               borderRadius: BorderRadius.circular(20),
-              boxShadow: [BoxShadow(color: a.color.withValues(alpha: 0.5), blurRadius: 24)],
+              border: Border.all(color: a.color.withValues(alpha: 0.5)),
+              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 24)],
             ),
             child: Row(
               children: [
                 Container(
                   width: 48,
                   height: 48,
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), shape: BoxShape.circle),
-                  child: Icon(a.icon, color: Colors.white, size: 28),
+                  decoration: BoxDecoration(color: a.color.withValues(alpha: 0.16), shape: BoxShape.circle),
+                  child: Icon(a.icon, color: a.color, size: 26),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

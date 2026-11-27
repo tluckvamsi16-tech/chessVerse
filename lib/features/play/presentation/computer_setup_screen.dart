@@ -85,8 +85,8 @@ class _ComputerSetupScreenState extends ConsumerState<ComputerSetupScreen> {
                   borderColor: _level == l ? AppColors.primary : null,
                   gradient: _level == l
                       ? LinearGradient(colors: [
-                          AppColors.primary.withValues(alpha: 0.45),
-                          AppColors.cyan.withValues(alpha: 0.25),
+                          AppColors.primary.withValues(alpha: 0.16),
+                          AppColors.primary.withValues(alpha: 0.05),
                         ])
                       : null,
                   child: Column(
@@ -94,7 +94,7 @@ class _ComputerSetupScreenState extends ConsumerState<ComputerSetupScreen> {
                     children: [
                       Row(
                         children: [
-                          IconBadge(icon: _levelIcons[l.index], size: 34, gradient: AppColors.gradientFor(l.index)),
+                          IconBadge(icon: _levelIcons[l.index], size: 34),
                           const Spacer(),
                           Text('${l.elo}', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
                         ],

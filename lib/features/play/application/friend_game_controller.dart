@@ -10,8 +10,8 @@ import '../domain/time_control.dart';
 
 /// How the board is presented in pass-and-play mode.
 enum PnpLayout {
+  faceToFace('Face to face', 'Phone lies flat between you. Black\'s pieces and clock face the Black player.'),
   rotate('Rotate each turn', 'The board flips so the player to move is always at the bottom.'),
-  faceToFace('Face to face', 'Phone lies flat between you; Black\'s panel is upside-down.'),
   fixed('Fixed', 'White always at the bottom.');
 
   const PnpLayout(this.label, this.description);

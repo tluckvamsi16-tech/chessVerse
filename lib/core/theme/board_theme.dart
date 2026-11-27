@@ -10,7 +10,7 @@ class BoardTheme {
     this.lastMove = const Color(0x66F6E05E),
     this.selected = const Color(0x8848BB78),
     this.moveDot = const Color(0x55000000),
-    this.check = const Color(0xFFEF4444),
+    this.check = const Color(0xFFE5332A),
     this.arrow = const Color(0xCC22C55E),
   });
 
@@ -25,7 +25,8 @@ class BoardTheme {
   final Color arrow;
 
   static const all = <BoardTheme>[
-    BoardTheme(id: 'glass', name: 'Neon Glass', light: Color(0xFF3A4570), dark: Color(0xFF232B4F), lastMove: Color(0x667C5CFF), selected: Color(0x9922D3EE), moveDot: Color(0x6622D3EE), arrow: Color(0xCC22D3EE)),
+    BoardTheme(id: 'slate', name: 'Ivory Slate', light: Color(0xFFE6E1D6), dark: Color(0xFF7A8494), lastMove: Color(0x80D9B26F), selected: Color(0x99D9B26F), moveDot: Color(0x40151515), arrow: Color(0xD9D9B26F)),
+    BoardTheme(id: 'onyx', name: 'Onyx', light: Color(0xFF4A4D57), dark: Color(0xFF2B2D35), lastMove: Color(0x70D9B26F), selected: Color(0x99D9B26F), moveDot: Color(0x55FFFFFF), arrow: Color(0xD9D9B26F)),
     BoardTheme(id: 'emerald', name: 'Tournament', light: Color(0xFFEEEED2), dark: Color(0xFF769656)),
     BoardTheme(id: 'wood', name: 'Walnut', light: Color(0xFFF0D9B5), dark: Color(0xFFB58863)),
     BoardTheme(id: 'ocean', name: 'Ocean', light: Color(0xFFDEE3E6), dark: Color(0xFF8CA2AD), lastMove: Color(0x6658A6FF)),

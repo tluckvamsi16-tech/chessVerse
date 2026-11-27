@@ -87,6 +87,31 @@ class Trap {
       );
 }
 
+/// Engine-verified continuation from the end of a gambit's main line all the
+/// way to checkmate (the opponent makes natural-looking mistakes).
+class MateLine {
+  const MateLine({required this.startFen, required this.uci, required this.san, required this.notes, required this.find});
+
+  final String startFen;
+  final List<String> uci;
+  final List<String> san;
+  final List<String> notes;
+
+  /// Owner moves the learner must find (forcing / only moves).
+  final List<bool> find;
+
+  static MateLine? fromJson(Map? j) {
+    if (j == null) return null;
+    return MateLine(
+      startFen: j['startFen'] as String,
+      uci: _strings(j['uci']),
+      san: _strings(j['san']),
+      notes: _strings(j['notes']),
+      find: List<bool>.from(j['find'] as List? ?? const []),
+    );
+  }
+}
+
 enum OpeningKind { opening, gambit }
 
 class Opening {
@@ -115,8 +140,10 @@ class Opening {
     required this.traps,
     required this.counters,
     required this.finalFen,
+    this.mateLine,
   });
 
+  final MateLine? mateLine;
   final String id;
   final String name;
   final String eco;
@@ -181,6 +208,7 @@ class Opening {
         traps: [for (final t in (j['traps'] as List? ?? const [])) Trap.fromJson(t as Map)],
         counters: _strings(j['counters']),
         finalFen: j['finalFen'] as String,
+        mateLine: MateLine.fromJson(j['mateLine'] as Map?),
       );
 }
 

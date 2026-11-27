@@ -235,7 +235,8 @@ class _MovesExplorer extends StatefulWidget {
 }
 
 class _MovesExplorerState extends State<_MovesExplorer> {
-  late final ChessGame _game = ChessGame.fromMoves(widget.o.uci);
+  late final ChessGame _game =
+      ChessGame.fromMoves([...widget.o.uci, ...?widget.o.mateLine?.uci]);
   int _ply = 0;
 
   @override
@@ -245,7 +246,9 @@ class _MovesExplorerState extends State<_MovesExplorer> {
     final last = _ply == 0 ? null : _game.moves[_ply - 1].move;
     final text = _ply == 0
         ? 'Step through the main line. Every move comes with the reason it is played.'
-        : '${(_ply + 1) ~/ 2}${_ply.isOdd ? '.' : '...'} ${o.san[_ply - 1]} — ${o.why[_ply - 1]}';
+        : _ply <= o.san.length
+            ? '${(_ply + 1) ~/ 2}${_ply.isOdd ? '.' : '...'} ${o.san[_ply - 1]} — ${o.why[_ply - 1]}'
+            : '${(_ply + 1) ~/ 2}${_ply.isOdd ? '.' : '...'} ${o.mateLine!.notes[_ply - o.san.length - 1]}';
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
       children: [
@@ -268,7 +271,16 @@ class _MovesExplorerState extends State<_MovesExplorer> {
           ],
         ),
         const SizedBox(height: 8),
-        MoveStrip(sans: o.san, selected: _ply == 0 ? null : _ply - 1, onTap: (i) => setState(() => _ply = i + 1)),
+        if (o.mateLine != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text(
+              _ply > o.san.length ? 'Attack continues to checkmate' : 'Main line · continues to checkmate',
+              style: Theme.of(context).textTheme.labelSmall,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        MoveStrip(sans: _game.sanMoves, selected: _ply == 0 ? null : _ply - 1, onTap: (i) => setState(() => _ply = i + 1)),
       ],
     );
   }
@@ -377,7 +389,7 @@ class _TrapsTab extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const IconBadge(icon: Icons.pest_control_rounded, gradient: AppColors.warmGradient),
+                const IconBadge(icon: Icons.pest_control_rounded),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -433,7 +445,7 @@ class _GamesTab extends StatelessWidget {
                 : null,
             child: Row(
               children: [
-                IconBadge(icon: Icons.museum_rounded, gradient: AppColors.gradientFor(g.year)),
+                const IconBadge(icon: Icons.museum_rounded),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -469,7 +481,7 @@ class _QuizTab extends ConsumerWidget {
         GlassCard(
           child: Column(
             children: [
-              const IconBadge(icon: Icons.quiz_rounded, size: 60, gradient: AppColors.goldGradient),
+              const IconBadge(icon: Icons.quiz_rounded, size: 60),
               const SizedBox(height: 12),
               Text('${o.name} quiz', style: t.titleLarge),
               Text('${o.quiz.length} questions about ideas, plans and typical mistakes.', style: t.bodySmall, textAlign: TextAlign.center),

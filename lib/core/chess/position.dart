@@ -305,6 +305,16 @@ class Position {
 
   bool isLegal(Move m) => legalMoves.contains(m);
 
+  /// Moves that follow piece movement rules but may leave the king in check.
+  List<Move> get pseudoLegalMoves => _pseudoMoves();
+
+  /// Squares of enemy pieces that would attack our king after [m]
+  /// (non-empty means [m] is illegal because it exposes the king).
+  List<int> kingAttackersAfter(Move m) {
+    final next = _applyUnchecked(m);
+    return next.attackersOf(next.kingSquare(turn), turn.opposite);
+  }
+
   List<Move> _generateLegal() {
     final pseudo = _pseudoMoves();
     final res = <Move>[];

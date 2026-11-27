@@ -39,11 +39,19 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
   int _correct = 0;
   int _graded = 0;
   bool _stepDone = false;
+
+  /// Furthest step reached; steps before it can be revisited freely.
+  int _maxReached = 0;
+  bool get _reviewing => _step < _maxReached;
   bool _finished = false;
 
   List<LessonStep> get _steps => widget.lesson.steps;
 
   void _markDone({bool? correct}) {
+    if (_reviewing) {
+      setState(() => _stepDone = true);
+      return;
+    }
     if (correct != null) {
       _graded++;
       if (correct) _correct++;
@@ -53,6 +61,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
 
   void _mistake() {
     HapticFeedback.heavyImpact();
+    if (_reviewing) return; // practising an earlier step costs no hearts
     setState(() {
       _mistakes++;
       _hearts = math.max(0, _hearts - 1);
@@ -81,6 +90,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
         _correct = 0;
         _graded = 0;
         _stepDone = false;
+        _maxReached = 0;
       });
     }
   }
@@ -92,7 +102,17 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
     }
     setState(() {
       _step++;
-      _stepDone = false;
+      _stepDone = _step < _maxReached;
+      if (_step > _maxReached) _maxReached = _step;
+    });
+  }
+
+  void _back() {
+    if (_step == 0) return;
+    setState(() {
+      if (_step > _maxReached) _maxReached = _step;
+      _step--;
+      _stepDone = true;
     });
   }
 
@@ -169,12 +189,15 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
                             curve: Curves.easeOutCubic,
                             builder: (_, v, __) => Stack(
                               children: [
-                                Container(height: 14, color: Colors.white.withValues(alpha: 0.1)),
+                                Container(height: 10, color: Colors.white.withValues(alpha: 0.08)),
                                 FractionallySizedBox(
                                   widthFactor: v.clamp(0.0, 1.0),
                                   child: Container(
-                                    height: 14,
-                                    decoration: const BoxDecoration(gradient: AppColors.greenGradient),
+                                    height: 10,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primary,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -210,11 +233,28 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  child: GradientButton(
-                    label: _step + 1 >= _steps.length ? 'Finish' : 'Continue',
-                    icon: Icons.arrow_forward_rounded,
-                    gradient: _stepDone ? AppColors.greenGradient : AppColors.brandGradient,
-                    onPressed: _stepDone ? _next : null,
+                  child: Row(
+                    children: [
+                      if (_step > 0) ...[
+                        SizedBox(
+                          width: 56,
+                          height: 54,
+                          child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
+                            onPressed: _back,
+                            child: const Icon(Icons.arrow_back_rounded),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      Expanded(
+                        child: GradientButton(
+                          label: _step + 1 >= _steps.length ? 'Finish' : 'Continue',
+                          icon: Icons.arrow_forward_rounded,
+                          onPressed: _stepDone ? _next : null,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],

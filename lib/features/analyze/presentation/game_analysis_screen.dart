@@ -221,7 +221,6 @@ class _GameAnalysisScreenState extends ConsumerState<GameAnalysisScreen> {
           GradientButton(
             label: 'Train your mistakes',
             icon: Icons.fitness_center_rounded,
-            gradient: AppColors.warmGradient,
             onPressed: () => _trainMistakes(a),
           ),
           const SectionHeader('Improvement suggestions', subtitle: 'Based on this game'),
@@ -372,7 +371,7 @@ class _SuggestionCard extends ConsumerWidget {
       onTap: lesson == null ? null : () => pushPage(context, LessonPlayerScreen(lesson: lesson, completionRef: s.lessonRef!)),
       child: Row(
         children: [
-          IconBadge(icon: iconFor(s.icon), gradient: AppColors.goldGradient, size: 40),
+          IconBadge(icon: iconFor(s.icon), size: 40),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

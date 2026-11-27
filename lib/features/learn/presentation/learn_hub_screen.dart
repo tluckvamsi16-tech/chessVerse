@@ -96,7 +96,7 @@ class LearnHubScreen extends ConsumerWidget {
                     Stack(
                       children: [
                         MiniBoard(fen: sections[i].$7, size: 84),
-                        Positioned(right: 4, bottom: 4, child: IconBadge(icon: sections[i].$3, size: 28, gradient: sections[i].$4)),
+                        Positioned(right: 4, bottom: 4, child: IconBadge(icon: sections[i].$3, size: 28)),
                       ],
                     ),
                     const SizedBox(width: 14),
@@ -133,7 +133,7 @@ class LearnHubScreen extends ConsumerWidget {
                       onTap: () => pushPage(context, LessonListScreen(category: small[i].$3, title: small[i].$1)),
                       child: Column(
                         children: [
-                          IconBadge(icon: small[i].$2, gradient: small[i].$4),
+                          IconBadge(icon: small[i].$2),
                           const SizedBox(height: 8),
                           Text(small[i].$1, style: t.titleSmall),
                           Text('${(frac(lessonRefs(small[i].$3)) * 100).round()}%', style: t.labelSmall),
@@ -155,7 +155,7 @@ class LearnHubScreen extends ConsumerWidget {
                 onTap: () => pushPage(context, MasterGameScreen(game: content.masters[i])),
                 child: Row(
                   children: [
-                    IconBadge(icon: Icons.museum_rounded, gradient: AppColors.gradientFor(i + 2)),
+                    const IconBadge(icon: Icons.museum_rounded),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(

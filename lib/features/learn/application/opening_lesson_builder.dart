@@ -103,6 +103,62 @@ Lesson buildOpeningLesson(Opening o, List<Opening> all, {int seed = 7}) {
   }
   flushDemo();
 
+  // Gambits: carry on from the main line all the way to checkmate.
+  final ml = o.mateLine;
+  if (ml != null && ml.uci.isNotEmpty) {
+    steps.add(TextStep(
+      title: 'From gambit to checkmate',
+      body: 'Now let\'s see where the gambit leads. Your opponent will make natural-looking mistakes — '
+          'use your lead in development to punish them, all the way to checkmate.',
+      fen: ml.startFen,
+    ));
+    var p = Position.fromFen(ml.startFen);
+    var demoFen = p.fen;
+    final dm = <String>[], dn = <String>[];
+    void flush() {
+      if (dm.isEmpty) return;
+      steps.add(DemoStep(
+        title: 'The game continues',
+        body: 'Tap "Next" to follow the game.',
+        fen: demoFen,
+        moves: List.of(dm),
+        notes: List.of(dn),
+      ));
+      dm.clear();
+      dn.clear();
+    }
+
+    for (var i = 0; i < ml.uci.length; i++) {
+      final m = p.parseUci(ml.uci[i]);
+      if (m == null) break;
+      final after = p.play(m);
+      final isFind = i < ml.find.length && ml.find[i];
+      if (isFind) {
+        flush();
+        final mate = after.isCheckmate;
+        steps.add(FindStep(
+          title: mate ? 'Deliver checkmate!' : 'Find the strongest move',
+          prompt: mate
+              ? '$ownerName to move and mate in one.'
+              : '$ownerName to move. The attack is on — find the only move that keeps the advantage.',
+          fen: p.fen,
+          solution: [ml.uci[i]],
+          accept: const [],
+          hint: 'Look for forcing moves first: checks, captures and threats.',
+          explanation: i < ml.notes.length ? ml.notes[i] : ml.san[i],
+          mistake: 'Not quite. In gambits, speed matters — look for checks, captures and threats against the king.',
+        ));
+      } else {
+        if (dm.isEmpty) demoFen = p.fen;
+        dm.add(ml.uci[i]);
+        dn.add(i < ml.notes.length ? ml.notes[i] : ml.san[i]);
+        if (dm.length >= 4) flush();
+      }
+      p = after;
+    }
+    flush();
+  }
+
   steps.add(TextStep(
     title: 'Strategic goals',
     body: o.strategicGoals.map((e) => '• $e').join('\n'),

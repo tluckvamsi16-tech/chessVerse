@@ -63,14 +63,16 @@ class _FriendGameScreenState extends ConsumerState<FriendGameScreen> {
     await Future.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
     final w = c.game.winner;
-    final action = await showGameOverSheet(
+    final action = await showGameOverDialog(
       context,
+      winner: w,
       title: w == null ? 'Draw' : '${c.nameOf(w)} wins!',
-      reason: c.game.status.label,
-      won: w == null ? null : true,
+      reason: '${w == null ? 'Draw' : '${w.label} won'} · ${c.game.status.label}',
     );
     if (!mounted) return;
-    if (action == 'analyze') {
+    if (action == 'home') {
+      goHome(context);
+    } else if (action == 'analyze') {
       pushPage(context, GameAnalysisScreen(recordId: c.id));
     } else if (action == 'rematch') {
       replacePage(
@@ -140,6 +142,7 @@ class _FriendGameScreenState extends ConsumerState<FriendGameScreen> {
         if (await _ask('Leave the game?', 'The game is not finished and will not be saved.', 'Leave')) nav.pop();
       },
       child: AppScaffold(
+        showHome: c.game.isOver || c.game.ply == 0,
         title: widget.timeControl.unlimited ? 'Pass & Play' : 'Pass & Play · ${widget.timeControl.label}',
         actions: [
           if (c.timed && !c.game.isOver)
@@ -178,6 +181,7 @@ class _FriendGameScreenState extends ConsumerState<FriendGameScreen> {
                     interactive: !c.game.isOver && !c.awaitingHandoff && !c.paused,
                     lastMove: c.lastMove,
                     onMove: c.move,
+                    rotateBlackPieces: faceToFace,
                   ),
                   const SizedBox(height: 8),
                   _bar(bottom, rotated: faceToFace && bottom == Side.black),
@@ -245,7 +249,7 @@ class _HandoffOverlay extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const IconBadge(icon: Icons.swap_horiz_rounded, size: 64, gradient: AppColors.warmGradient),
+                  const IconBadge(icon: Icons.swap_horiz_rounded, size: 64),
                   const SizedBox(height: 16),
                   Text('Pass the phone', style: t.headlineSmall?.copyWith(color: Colors.white)),
                   const SizedBox(height: 6),

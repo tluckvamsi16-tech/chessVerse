@@ -23,7 +23,7 @@ class PlayHubScreen extends ConsumerWidget {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
         children: [
           EntranceFade(
             child: Row(
@@ -32,174 +32,171 @@ class PlayHubScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Hello, ${profile.name}', style: t.bodyMedium?.copyWith(color: t.bodyMedium?.color?.withValues(alpha: 0.7))),
-                      ShaderMask(
-                        shaderCallback: (r) => AppColors.brandGradient.createShader(r),
-                        child: Text('ChessVerse', style: t.headlineMedium?.copyWith(color: Colors.white)),
-                      ),
+                      Text('Good to see you, ${profile.name}', style: t.bodySmall),
+                      const SizedBox(height: 2),
+                      Text('ChessVerse', style: t.headlineMedium),
                     ],
                   ),
                 ),
-                _StreakChip(streak: profile.currentStreak),
+                _Chip(icon: Icons.local_fire_department_rounded, label: '${profile.currentStreak}', color: AppColors.orange),
+                const SizedBox(width: 8),
+                _Chip(icon: Icons.trending_up_rounded, label: '${profile.elo}', color: AppColors.primary),
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
           EntranceFade(
             index: 1,
             child: GlassCard(
               padding: EdgeInsets.zero,
               onTap: () => pushPage(context, const ComputerSetupScreen()),
-              gradient: LinearGradient(
-                colors: [AppColors.primary.withValues(alpha: 0.85), AppColors.cyan.withValues(alpha: 0.7)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              child: Stack(
-                children: [
-                  Positioned(
-                    right: -18,
-                    bottom: -18,
-                    child: Opacity(
-                      opacity: 0.35,
-                      child: Transform.rotate(
-                        angle: -0.2,
-                        child: const MiniBoard(fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3', size: 150),
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Pill(label: 'STOCKFISH · OFFLINE', color: Colors.white, icon: Icons.memory_rounded),
-                        const SizedBox(height: 14),
-                        Text('Play vs Computer', style: t.headlineSmall?.copyWith(color: Colors.white)),
-                        const SizedBox(height: 4),
-                        Text('Six levels from Beginner to Grandmaster,\nwith hints, threats and post-game analysis.',
-                            style: t.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.9))),
-                        const SizedBox(height: 16),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.play_arrow_rounded, color: AppColors.primaryDeep),
-                              SizedBox(width: 6),
-                              Text('Start a game', style: TextStyle(color: AppColors.primaryDeep, fontWeight: FontWeight.w800)),
-                            ],
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: Stack(
+                  children: [
+                    Positioned(
+                      right: -30,
+                      top: -10,
+                      bottom: -10,
+                      child: Opacity(
+                        opacity: 0.9,
+                        child: Transform.rotate(
+                          angle: -0.12,
+                          child: const MiniBoard(
+                            fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3',
+                            size: 168,
                           ),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                ],
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [AppColors.surfaceDark, AppColors.surfaceDark.withValues(alpha: 0.92), AppColors.surfaceDark.withValues(alpha: 0)],
+                            stops: const [0, 0.5, 0.85],
+                          ),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(22, 22, 22, 22),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('PLAY VS COMPUTER',
+                              style: t.labelSmall?.copyWith(color: AppColors.primary, letterSpacing: 1.6, fontWeight: FontWeight.w600)),
+                          const SizedBox(height: 10),
+                          Text('Challenge\nStockfish', style: t.headlineSmall?.copyWith(color: Colors.white, height: 1.15)),
+                          const SizedBox(height: 8),
+                          Text('Six levels · coach mode · analysis',
+                              style: t.bodySmall?.copyWith(color: AppColors.textMutedDark)),
+                          const SizedBox(height: 18),
+                          IgnorePointer(
+                            child: GradientButton(
+                              label: 'Start a game',
+                              icon: Icons.play_arrow_rounded,
+                              expand: false,
+                              height: 46,
+                              onPressed: () {},
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
           const SizedBox(height: 14),
           EntranceFade(
             index: 2,
-            child: Row(
-              children: [
-                Expanded(
-                  child: _ModeTile(
-                    icon: Icons.people_alt_rounded,
-                    title: 'Play with Friend',
-                    subtitle: 'Pass & play on one phone',
-                    gradient: AppColors.warmGradient,
-                    onTap: () => pushPage(context, const FriendSetupScreen()),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _ModeTile(
-                    icon: Icons.extension_rounded,
-                    title: 'Practice',
-                    subtitle: 'Mates, tactics, endgames',
-                    gradient: AppColors.greenGradient,
-                    onTap: () => pushPage(context, const PracticeScreen()),
-                  ),
-                ),
-              ],
+            child: _ActionRow(
+              icon: Icons.people_alt_rounded,
+              title: 'Play with a friend',
+              subtitle: 'Pass & play on one phone',
+              onTap: () => pushPage(context, const FriendSetupScreen()),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           EntranceFade(
             index: 3,
-            child: GlassCard(
+            child: _ActionRow(
+              icon: Icons.extension_rounded,
+              title: 'Practice positions',
+              subtitle: 'Mates, tactics and endgames',
+              onTap: () => pushPage(context, const PracticeScreen()),
+            ),
+          ),
+          const SizedBox(height: 10),
+          EntranceFade(
+            index: 4,
+            child: _ActionRow(
+              icon: Icons.history_rounded,
+              title: 'Match history',
+              subtitle: games.isEmpty ? 'No games yet' : '${games.length} saved game${games.length == 1 ? '' : 's'}',
               onTap: () => pushPage(context, const MatchHistoryScreen()),
+            ),
+          ),
+          const SectionHeader('Your stats'),
+          EntranceFade(
+            index: 5,
+            child: GlassCard(
+              padding: const EdgeInsets.symmetric(vertical: 18),
               child: Row(
                 children: [
-                  const IconBadge(icon: Icons.history_rounded, gradient: AppColors.goldGradient),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Match History', style: t.titleMedium),
-                        Text('${games.length} saved game${games.length == 1 ? '' : 's'}', style: t.bodySmall),
-                      ],
-                    ),
-                  ),
-                  const Icon(Icons.chevron_right_rounded),
+                  _Stat(value: '${profile.elo}', label: 'Rating'),
+                  _Divider(),
+                  _Stat(value: '${profile.puzzleRating}', label: 'Puzzles'),
+                  _Divider(),
+                  _Stat(value: '${profile.wins}', label: 'Wins'),
+                  _Divider(),
+                  _Stat(value: 'Lv ${profile.level}', label: 'Level'),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 4),
-          const SectionHeader('Your stats', subtitle: 'Local rating — everything stays on your device'),
-          EntranceFade(
-            index: 4,
-            child: Row(
-              children: [
-                _StatCard(label: 'Elo', value: '${profile.elo}', icon: Icons.trending_up_rounded, color: AppColors.primary),
-                const SizedBox(width: 10),
-                _StatCard(label: 'Puzzles', value: '${profile.puzzleRating}', icon: Icons.extension_rounded, color: AppColors.success),
-                const SizedBox(width: 10),
-                _StatCard(label: 'Wins', value: '${profile.wins}', icon: Icons.emoji_events_rounded, color: AppColors.amber),
-              ],
-            ),
-          ),
         ],
       ),
     );
   }
 }
 
-class _StreakChip extends StatelessWidget {
-  const _StreakChip({required this.streak});
-  final int streak;
+class _Chip extends StatelessWidget {
+  const _Chip({required this.icon, required this.label, required this.color});
+  final IconData icon;
+  final String label;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
       decoration: BoxDecoration(
-        gradient: streak > 0 ? AppColors.warmGradient : null,
-        color: streak > 0 ? null : Colors.white.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(16),
+        color: Colors.white.withValues(alpha: isDark(context) ? 0.05 : 0.6),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.local_fire_department_rounded, color: Colors.white, size: 20),
-          const SizedBox(width: 4),
-          Text('$streak', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
+          Icon(icon, color: color, size: 16),
+          const SizedBox(width: 5),
+          Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)),
         ],
       ),
     );
   }
 }
 
-class _ModeTile extends StatelessWidget {
-  const _ModeTile({required this.icon, required this.title, required this.subtitle, required this.gradient, required this.onTap});
+class _ActionRow extends StatelessWidget {
+  const _ActionRow({required this.icon, required this.title, required this.subtitle, required this.onTap});
 
   final IconData icon;
   final String title;
   final String subtitle;
-  final Gradient gradient;
   final VoidCallback onTap;
 
   @override
@@ -207,43 +204,49 @@ class _ModeTile extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     return GlassCard(
       onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Row(
         children: [
-          IconBadge(icon: icon, gradient: gradient),
-          const SizedBox(height: 14),
-          Text(title, style: t.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
-          const SizedBox(height: 2),
-          Text(subtitle, style: t.bodySmall, maxLines: 2),
+          IconBadge(icon: icon, size: 40),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: t.titleMedium),
+                Text(subtitle, style: t.bodySmall),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_right_rounded, color: t.bodySmall?.color),
         ],
       ),
     );
   }
 }
 
-class _StatCard extends StatelessWidget {
-  const _StatCard({required this.label, required this.value, required this.icon, required this.color});
-  final String label;
+class _Stat extends StatelessWidget {
+  const _Stat({required this.value, required this.label});
   final String value;
-  final IconData icon;
-  final Color color;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Expanded(
-      child: GlassCard(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: color, size: 20),
-            const SizedBox(height: 8),
-            FittedBox(child: Text(value, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800))),
-            Text(label, style: t.bodySmall),
-          ],
-        ),
+      child: Column(
+        children: [
+          FittedBox(child: Text(value, style: t.titleLarge)),
+          const SizedBox(height: 2),
+          Text(label, style: t.labelSmall),
+        ],
       ),
     );
   }
+}
+
+class _Divider extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) =>
+      Container(width: 1, height: 28, color: Colors.white.withValues(alpha: 0.07));
 }

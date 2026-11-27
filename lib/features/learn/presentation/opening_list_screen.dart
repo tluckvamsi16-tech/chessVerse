@@ -98,14 +98,9 @@ class _OpeningListScreenState extends ConsumerState<OpeningListScreen> {
                               Text(o.name, style: t.titleMedium),
                               Text(o.tagline, style: t.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis),
                               const SizedBox(height: 6),
-                              Wrap(
-                                spacing: 6,
-                                runSpacing: 4,
-                                children: [
-                                  Pill(label: o.eco, color: AppColors.cyan),
-                                  Pill(label: o.forWhite ? 'White' : 'Black', color: o.forWhite ? Colors.white : AppColors.primary),
-                                  Pill(label: ['', 'Beginner', 'Intermediate', 'Advanced'][o.level.clamp(1, 3)], color: AppColors.amber),
-                                ],
+                              Text(
+                                '${o.eco} · For ${o.forWhite ? 'White' : 'Black'} · ${['', 'Beginner', 'Intermediate', 'Advanced'][o.level.clamp(1, 3)]}',
+                                style: t.labelSmall,
                               ),
                             ],
                           ),

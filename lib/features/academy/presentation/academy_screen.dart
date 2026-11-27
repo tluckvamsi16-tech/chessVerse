@@ -126,7 +126,7 @@ class _AcademyScreenState extends ConsumerState<AcademyScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 18, 16, 6),
           child: GlassCard(
-            gradient: LinearGradient(colors: [color.withValues(alpha: 0.55), color.withValues(alpha: 0.15)]),
+            borderColor: color.withValues(alpha: 0.28),
             child: Row(
               children: [
                 Expanded(
@@ -216,7 +216,7 @@ class _AcademyScreenState extends ConsumerState<AcademyScreen> {
                             padding: const EdgeInsets.all(12),
                             onTap: () => setState(() => _path = i),
                             borderColor: sel ? Color(p.color) : null,
-                            gradient: sel ? LinearGradient(colors: [Color(p.color).withValues(alpha: 0.5), Color(p.color).withValues(alpha: 0.1)]) : null,
+                            gradient: sel ? LinearGradient(colors: [Color(p.color).withValues(alpha: 0.16), Color(p.color).withValues(alpha: 0.04)]) : null,
                             child: Row(
                               children: [
                                 ProgressRing(
@@ -371,10 +371,10 @@ class _PathNodeState extends State<_PathNode> with SingleTickerProviderStateMixi
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final gradient = widget.done
-        ? AppColors.greenGradient
+        ? AppColors.brandGradient
         : widget.locked
-            ? const LinearGradient(colors: [Color(0xFF4B5563), Color(0xFF374151)])
-            : LinearGradient(colors: [widget.color, AppColors.primary]);
+            ? const LinearGradient(colors: [Color(0xFF26282E), Color(0xFF1E2025)])
+            : LinearGradient(colors: [widget.color, Color.lerp(widget.color, Colors.black, 0.3)!]);
     final size = widget.current ? 78.0 : 66.0;
     final label = switch (widget.type) {
       'opening' => 'Opening',
@@ -403,20 +403,25 @@ class _PathNodeState extends State<_PathNode> with SingleTickerProviderStateMixi
                     boxShadow: [
                       if (!widget.locked)
                         BoxShadow(
-                          color: (widget.done ? AppColors.success : widget.color)
+                          color: (widget.done ? AppColors.primary : widget.color)
                               .withValues(alpha: widget.current ? 0.35 + 0.35 * _pulse.value : 0.25),
                           blurRadius: widget.current ? 18 + 14 * _pulse.value : 12,
                           spreadRadius: widget.current ? 2 + 4 * _pulse.value : 0,
                         ),
                     ],
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.35), width: 3),
+                    border: Border.all(
+                      color: widget.current ? AppColors.primary : Colors.white.withValues(alpha: 0.10),
+                      width: widget.current ? 3 : 1.5,
+                    ),
                   ),
                   child: child,
                 ),
                 child: Icon(
                   widget.done ? Icons.check_rounded : (widget.locked ? Icons.lock_rounded : widget.icon),
-                  color: Colors.white,
-                  size: widget.current ? 36 : 30,
+                  color: widget.done
+                      ? AppColors.onPrimary
+                      : (widget.locked ? Colors.white.withValues(alpha: 0.35) : Colors.white),
+                  size: widget.current ? 34 : 28,
                 ),
               ),
               const SizedBox(height: 6),

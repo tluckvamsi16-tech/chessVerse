@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/icons.dart';
 import '../../../core/utils/nav.dart';
 import '../../../core/widgets/glass.dart';
@@ -74,7 +73,7 @@ class PracticeScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      IconBadge(icon: iconFor(c.icon), size: 38, gradient: AppColors.gradientFor(i)),
+                      IconBadge(icon: iconFor(c.icon), size: 38),
                       const Spacer(),
                       Text(c.title, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
                       Text(c.subtitle, style: t.bodySmall?.copyWith(fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis),

@@ -85,7 +85,7 @@ class _OnboardingSheetState extends ConsumerState<_OnboardingSheet> {
                   padding: const EdgeInsets.all(14),
                   child: Row(
                     children: [
-                      IconBadge(icon: _levels[i].$3, size: 40, gradient: AppColors.gradientFor(i)),
+                      IconBadge(icon: _levels[i].$3, size: 40),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(

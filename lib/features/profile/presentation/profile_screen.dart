@@ -182,7 +182,7 @@ class ProfileScreen extends ConsumerWidget {
             child: GlassCard(
               child: Row(
                 children: [
-                  const IconBadge(icon: Icons.local_fire_department_rounded, gradient: AppColors.warmGradient),
+                  const IconBadge(icon: Icons.local_fire_department_rounded),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(

@@ -10,18 +10,22 @@ import '../theme/app_colors.dart';
 
 bool isDark(BuildContext context) => Theme.of(context).brightness == Brightness.dark;
 
-/// Frosted-glass card used throughout the app.
+/// Pops every pushed screen and returns to the home tabs.
+void goHome(BuildContext context) => Navigator.of(context).popUntil((r) => r.isFirst);
+
+/// Premium surface card: calm graphite fill with a hairline border. When
+/// "glass effects" are enabled the card becomes subtly translucent.
 class GlassCard extends ConsumerWidget {
   const GlassCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.all(18),
     this.margin,
-    this.radius = 22,
+    this.radius = 20,
     this.onTap,
     this.gradient,
     this.borderColor,
-    this.blur = 18,
+    this.blur = 14,
     this.opacity,
   });
 
@@ -39,28 +43,22 @@ class GlassCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final dark = isDark(context);
     final glass = ref.watch(settingsProvider.select((s) => s.glassEffects));
-    final base = dark ? Colors.white : Colors.white;
-    final fill = gradient ??
-        LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: dark
-              ? [base.withValues(alpha: opacity ?? 0.09), base.withValues(alpha: (opacity ?? 0.09) * 0.45)]
-              : [base.withValues(alpha: 0.85), base.withValues(alpha: 0.65)],
-        );
-    final border = Border.all(
-      color: borderColor ?? (dark ? Colors.white.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.9)),
-      width: 1,
-    );
+    final fill = dark
+        ? AppColors.surfaceDark.withValues(alpha: glass ? (opacity ?? 0.78) : 1)
+        : Colors.white.withValues(alpha: glass ? 0.86 : 1);
     Widget content = Container(
       padding: padding,
       decoration: BoxDecoration(
-        gradient: fill,
+        color: gradient == null ? fill : null,
+        gradient: gradient,
         borderRadius: BorderRadius.circular(radius),
-        border: border,
+        border: Border.all(
+          color: borderColor ?? (dark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.05)),
+          width: borderColor != null ? 1.2 : 1,
+        ),
         boxShadow: dark
             ? null
-            : [BoxShadow(color: AppColors.primary.withValues(alpha: 0.08), blurRadius: 24, offset: const Offset(0, 8))],
+            : [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 18, offset: const Offset(0, 6))],
       ),
       child: child,
     );
@@ -70,9 +68,7 @@ class GlassCard extends ConsumerWidget {
         child: BackdropFilter(filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur), child: content),
       );
     }
-    if (onTap != null) {
-      content = PressableScale(onTap: onTap!, child: content);
-    }
+    if (onTap != null) content = PressableScale(onTap: onTap!, child: content);
     return Padding(padding: margin ?? EdgeInsets.zero, child: content);
   }
 }
@@ -104,7 +100,7 @@ class _PressableScaleState extends State<PressableScale> {
         widget.onTap();
       },
       child: AnimatedScale(
-        scale: _down ? 0.97 : 1,
+        scale: _down ? 0.98 : 1,
         duration: const Duration(milliseconds: 120),
         curve: Curves.easeOut,
         child: widget.child,
@@ -113,91 +109,41 @@ class _PressableScaleState extends State<PressableScale> {
   }
 }
 
-/// Animated background with soft glowing colour blobs.
-class AppBackground extends StatefulWidget {
+/// Quiet app background: deep graphite with a faint warm glow at the top.
+class AppBackground extends StatelessWidget {
   const AppBackground({super.key, required this.child});
 
   final Widget child;
-
-  @override
-  State<AppBackground> createState() => _AppBackgroundState();
-}
-
-class _AppBackgroundState extends State<AppBackground> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(seconds: 18))..repeat();
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     final dark = isDark(context);
     return Stack(
       children: [
+        Positioned.fill(child: ColoredBox(color: dark ? AppColors.bgDark : AppColors.bgLight)),
         Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: dark
-                    ? const [AppColors.bgDark, AppColors.bgDark2, AppColors.bgDark]
-                    : const [AppColors.bgLight, AppColors.bgLight2, AppColors.bgLight],
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(0, -1.15),
+                  radius: 1.1,
+                  colors: [
+                    AppColors.primary.withValues(alpha: dark ? 0.09 : 0.10),
+                    AppColors.primary.withValues(alpha: 0),
+                  ],
+                ),
               ),
             ),
           ),
         ),
-        Positioned.fill(
-          child: RepaintBoundary(
-            child: AnimatedBuilder(
-              animation: _c,
-              builder: (context, _) => CustomPaint(painter: _BlobPainter(_c.value, dark)),
-            ),
-          ),
-        ),
-        widget.child,
+        child,
       ],
     );
   }
 }
 
-class _BlobPainter extends CustomPainter {
-  _BlobPainter(this.t, this.dark);
-
-  final double t;
-  final bool dark;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final blobs = [
-      (AppColors.primary, 0.15, 0.12, 0.55),
-      (AppColors.cyan, 0.85, 0.35, 0.45),
-      (AppColors.pink, 0.3, 0.85, 0.5),
-    ];
-    for (var i = 0; i < blobs.length; i++) {
-      final b = blobs[i];
-      final a = t * 2 * math.pi + i * 2.1;
-      final cx = size.width * (b.$2 + 0.06 * math.sin(a));
-      final cy = size.height * (b.$3 + 0.04 * math.cos(a * 0.8));
-      final r = size.shortestSide * b.$4;
-      final paint = Paint()
-        ..shader = RadialGradient(colors: [
-          b.$1.withValues(alpha: dark ? 0.28 : 0.18),
-          b.$1.withValues(alpha: 0),
-        ]).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: r));
-      canvas.drawCircle(Offset(cx, cy), r, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_BlobPainter old) => old.t != t || old.dark != dark;
-}
-
-/// A bold gradient call-to-action button.
+/// Primary call-to-action: champagne gold with dark text.
 class GradientButton extends StatelessWidget {
   const GradientButton({
     super.key,
@@ -219,8 +165,10 @@ class GradientButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
+    final isBrand = gradient == AppColors.brandGradient;
+    final fg = isBrand ? AppColors.onPrimary : Colors.white;
     final child = AnimatedOpacity(
-      opacity: enabled ? 1 : 0.45,
+      opacity: enabled ? 1 : 0.4,
       duration: const Duration(milliseconds: 200),
       child: Container(
         height: height,
@@ -228,21 +176,21 @@ class GradientButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 22),
         decoration: BoxDecoration(
           gradient: gradient,
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: [
-            BoxShadow(color: AppColors.primary.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 8)),
-          ],
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: enabled
+              ? [BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 14, offset: const Offset(0, 6))]
+              : null,
         ),
         child: Row(
           mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (icon != null) ...[Icon(icon, color: Colors.white, size: 20), const SizedBox(width: 10)],
+            if (icon != null) ...[Icon(icon, color: fg, size: 19), const SizedBox(width: 10)],
             Flexible(
               child: Text(
                 label,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16),
+                style: TextStyle(color: fg, fontWeight: FontWeight.w600, fontSize: 15.5, letterSpacing: 0.1),
               ),
             ),
           ],
@@ -254,9 +202,9 @@ class GradientButton extends StatelessWidget {
   }
 }
 
-/// Rounded icon in a gradient tile.
+/// Icon in a softly tinted rounded tile (tint taken from [gradient]).
 class IconBadge extends StatelessWidget {
-  const IconBadge({super.key, required this.icon, this.gradient = AppColors.brandGradient, this.size = 44});
+  const IconBadge({super.key, required this.icon, this.gradient = AppColors.brandGradient, this.size = 42});
 
   final IconData icon;
   final Gradient gradient;
@@ -264,11 +212,16 @@ class IconBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tint = gradient.colors.first;
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(gradient: gradient, borderRadius: BorderRadius.circular(size * 0.32)),
-      child: Icon(icon, color: Colors.white, size: size * 0.52),
+      decoration: BoxDecoration(
+        color: tint.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(size * 0.3),
+        border: Border.all(color: tint.withValues(alpha: 0.18)),
+      ),
+      child: Icon(icon, color: tint, size: size * 0.5),
     );
   }
 }
@@ -284,16 +237,20 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 18, 4, 10),
+      padding: const EdgeInsets.fromLTRB(4, 28, 4, 12),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: t.titleLarge),
-                if (subtitle != null)
-                  Text(subtitle!, style: t.bodySmall?.copyWith(color: t.bodySmall?.color?.withValues(alpha: 0.65))),
+                Text(title.toUpperCase(),
+                    style: t.labelMedium?.copyWith(letterSpacing: 1.4, fontWeight: FontWeight.w600, color: t.bodySmall?.color)),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(subtitle!, style: t.bodySmall),
+                ],
               ],
             ),
           ),
@@ -304,15 +261,15 @@ class SectionHeader extends StatelessWidget {
   }
 }
 
-/// Circular progress indicator with a gradient stroke.
+/// Circular progress indicator.
 class ProgressRing extends StatelessWidget {
   const ProgressRing({
     super.key,
     required this.value,
     this.size = 64,
-    this.stroke = 7,
+    this.stroke = 6,
     this.color = AppColors.primary,
-    this.color2 = AppColors.cyan,
+    this.color2 = AppColors.primaryDeep,
     this.child,
   });
 
@@ -358,7 +315,7 @@ class _RingPainter extends CustomPainter {
         math.pi * 2,
         false,
         Paint()
-          ..color = (dark ? Colors.white : Colors.black).withValues(alpha: 0.08)
+          ..color = (dark ? Colors.white : Colors.black).withValues(alpha: 0.07)
           ..style = PaintingStyle.stroke
           ..strokeWidth = stroke);
     if (v <= 0) return;
@@ -368,23 +325,19 @@ class _RingPainter extends CustomPainter {
         math.pi * 2 * v,
         false,
         Paint()
-          ..shader = SweepGradient(
-            startAngle: -math.pi / 2,
-            endAngle: math.pi * 1.5,
-            colors: [c1, c2, c1],
-          ).createShader(rect)
+          ..color = c1
           ..style = PaintingStyle.stroke
           ..strokeCap = StrokeCap.round
           ..strokeWidth = stroke);
   }
 
   @override
-  bool shouldRepaint(_RingPainter o) => o.v != v || o.dark != dark;
+  bool shouldRepaint(_RingPainter o) => o.v != v || o.dark != dark || o.c1 != c1;
 }
 
-/// Fades and slides its child in, optionally delayed by [index].
+/// Fades and slides its child in, optionally staggered by [index].
 class EntranceFade extends StatelessWidget {
-  const EntranceFade({super.key, required this.child, this.index = 0, this.offset = 24});
+  const EntranceFade({super.key, required this.child, this.index = 0, this.offset = 16});
 
   final Widget child;
   final int index;
@@ -394,11 +347,10 @@ class EntranceFade extends StatelessWidget {
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: 420 + 60 * index.clamp(0, 10)),
+      duration: Duration(milliseconds: 380 + 50 * index.clamp(0, 10)),
       curve: Curves.easeOutCubic,
       builder: (context, v, child) {
-        // Delay effect: hold the start for staggered entries.
-        final delay = (index.clamp(0, 10) * 0.08);
+        final delay = (index.clamp(0, 10) * 0.07);
         final t = ((v - delay) / (1 - delay)).clamp(0.0, 1.0);
         return Opacity(
           opacity: t,
@@ -410,6 +362,7 @@ class EntranceFade extends StatelessWidget {
   }
 }
 
+/// Small, quiet label chip.
 class Pill extends StatelessWidget {
   const Pill({super.key, required this.label, this.color = AppColors.primary, this.icon});
 
@@ -420,24 +373,24 @@ class Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[Icon(icon, size: 13, color: color), const SizedBox(width: 4)],
-          Text(label, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w700)),
+          if (icon != null) ...[Icon(icon, size: 12, color: color), const SizedBox(width: 4)],
+          Text(label, style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w600, letterSpacing: 0.1)),
         ],
       ),
     );
   }
 }
 
-/// Standard scaffold: glowing background, transparent app bar, safe area.
+/// Standard scaffold for pushed screens: background, app bar with a Home
+/// shortcut, safe area.
 class AppScaffold extends StatelessWidget {
   const AppScaffold({
     super.key,
@@ -448,6 +401,7 @@ class AppScaffold extends StatelessWidget {
     this.floating,
     this.showBack = true,
     this.titleWidget,
+    this.showHome = true,
   });
 
   final String? title;
@@ -458,8 +412,12 @@ class AppScaffold extends StatelessWidget {
   final Widget? floating;
   final bool showBack;
 
+  /// Shows a Home button that jumps straight back to the main tabs.
+  final bool showHome;
+
   @override
   Widget build(BuildContext context) {
+    final canGoHome = showHome && (ModalRoute.of(context)?.isFirst == false);
     return AppBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -468,7 +426,16 @@ class AppScaffold extends StatelessWidget {
             : AppBar(
                 automaticallyImplyLeading: showBack,
                 title: titleWidget ?? Text(title!),
-                actions: actions,
+                actions: [
+                  ...?actions,
+                  if (canGoHome)
+                    IconButton(
+                      tooltip: 'Home',
+                      onPressed: () => goHome(context),
+                      icon: const Icon(Icons.home_rounded),
+                    ),
+                  const SizedBox(width: 4),
+                ],
               ),
         body: SafeArea(top: title == null && titleWidget == null, child: body),
         bottomNavigationBar: bottom,
@@ -491,16 +458,16 @@ class EmptyState extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(36),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            IconBadge(icon: icon, size: 72),
-            const SizedBox(height: 18),
+            IconBadge(icon: icon, size: 64),
+            const SizedBox(height: 20),
             Text(title, style: t.titleLarge, textAlign: TextAlign.center),
             const SizedBox(height: 8),
-            Text(message, style: t.bodyMedium?.copyWith(color: t.bodyMedium?.color?.withValues(alpha: 0.7)), textAlign: TextAlign.center),
-            if (action != null) ...[const SizedBox(height: 20), action!],
+            Text(message, style: t.bodySmall, textAlign: TextAlign.center),
+            if (action != null) ...[const SizedBox(height: 22), action!],
           ],
         ),
       ),

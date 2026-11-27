@@ -30,7 +30,7 @@ class AnalyzeHubScreen extends ConsumerWidget {
           const SizedBox(height: 16),
           EntranceFade(
             child: GlassCard(
-              gradient: LinearGradient(colors: [AppColors.primary.withValues(alpha: 0.7), AppColors.pink.withValues(alpha: 0.5)]),
+              borderColor: AppColors.primary.withValues(alpha: 0.35),
               onTap: last == null ? null : () => pushPage(context, GameAnalysisScreen(recordId: last.id)),
               child: Row(
                 children: [
@@ -43,16 +43,16 @@ class AnalyzeHubScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Review last game', style: t.titleLarge?.copyWith(color: Colors.white)),
+                        Text('Review last game', style: t.titleLarge),
                         const SizedBox(height: 4),
                         Text(
                           last == null ? 'Play a game first — it will appear here.' : '${last.white} vs ${last.black} · ${last.outcomeLabel}',
-                          style: t.bodySmall?.copyWith(color: Colors.white.withValues(alpha: 0.9)),
+                          style: t.bodySmall,
                         ),
                       ],
                     ),
                   ),
-                  if (last != null) const Icon(Icons.arrow_forward_rounded, color: Colors.white),
+                  if (last != null) const Icon(Icons.arrow_forward_rounded, color: AppColors.primary),
                 ],
               ),
             ),
@@ -68,7 +68,7 @@ class AnalyzeHubScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const IconBadge(icon: Icons.dashboard_customize_rounded, gradient: AppColors.greenGradient),
+                        const IconBadge(icon: Icons.dashboard_customize_rounded),
                         const SizedBox(height: 12),
                         Text('Analysis board', style: t.titleMedium),
                         Text('Explore lines, import FEN/PGN', style: t.bodySmall),
@@ -86,7 +86,7 @@ class AnalyzeHubScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const IconBadge(icon: Icons.history_rounded, gradient: AppColors.goldGradient),
+                        const IconBadge(icon: Icons.history_rounded),
                         const SizedBox(height: 12),
                         Text('All games', style: t.titleMedium),
                         Text('${games.length} saved', style: t.bodySmall),

@@ -88,17 +88,20 @@ class _ComputerGameScreenState extends ConsumerState<ComputerGameScreen> {
     if (!mounted) return;
     final won = score == 1 ? true : (score == 0 ? false : null);
     final status = c.game.status;
-    final title = won == null ? 'Draw' : (won ? 'You won!' : 'You lost');
-    final action = await showGameOverSheet(
+    final title = won == null ? 'Draw' : (won ? 'Victory!' : '${c.game.winner!.label} wins');
+    final action = await showGameOverDialog(
       context,
+      winner: c.game.winner,
       title: title,
       reason: status.label,
-      won: won,
+      celebrate: won == true,
       eloDelta: elo?.delta,
       elo: elo?.after,
     );
     if (!mounted) return;
-    if (action == 'analyze') {
+    if (action == 'home') {
+      goHome(context);
+    } else if (action == 'analyze') {
       pushPage(context, GameAnalysisScreen(recordId: c.id));
     } else if (action == 'rematch') {
       replacePage(
@@ -201,6 +204,7 @@ class _ComputerGameScreenState extends ConsumerState<ComputerGameScreen> {
         if (await _confirmLeave()) nav.pop();
       },
       child: AppScaffold(
+        showHome: c.isOver,
         title: widget.title ?? 'vs ${widget.level.label}',
         actions: [
           IconButton(

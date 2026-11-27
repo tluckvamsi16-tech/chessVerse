@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class AppSettings {
   const AppSettings({
     this.themeMode = ThemeMode.dark,
-    this.boardTheme = 'glass',
+    this.boardTheme = 'slate',
     this.pieceSet = 'cburnett',
     this.showCoordinates = true,
     this.showLegalMoves = true,
@@ -15,8 +15,8 @@ class AppSettings {
     this.analysisDepth = 14,
     this.showEvalBar = true,
     this.pnpAutoFlip = true,
-    this.pnpHandoffScreen = true,
-    this.glassEffects = true,
+    this.pnpHandoffScreen = false,
+    this.glassEffects = false,
   });
 
   final ThemeMode themeMode;
