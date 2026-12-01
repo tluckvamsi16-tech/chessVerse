@@ -36,7 +36,19 @@ jobs:
 
       - name: Generate launcher icons
         run: dart run flutter_launcher_icons || echo "icon generation skipped"
-
+        
+      - name: Use the fixed signing key (so updates install over the old app)
+        env:
+          KEYSTORE: ${{ secrets.DEBUG_KEYSTORE }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            mkdir -p ~/.android
+            echo "$KEYSTORE" | base64 -d > ~/.android/debug.keystore
+            echo "Signing key installed"
+          else
+            echo "::warning::DEBUG_KEYSTORE secret is missing - this APK cannot update an existing install"
+          fi
+     
       - name: Build APKs
         run: |
           flutter build apk --release
