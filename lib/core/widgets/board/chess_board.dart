@@ -8,6 +8,7 @@ import '../../../features/settings/application/settings_controller.dart';
 import '../../chess/chess_types.dart';
 import '../../chess/position.dart';
 import '../../theme/board_theme.dart';
+import 'board_fx.dart';
 
 class BoardArrow {
   const BoardArrow(this.from, this.to, {this.color});
@@ -85,6 +86,20 @@ class _ChessBoardViewState extends ConsumerState<ChessBoardView> with TickerProv
   int? _shakeSq;
   Set<int> _dangerSquares = const {};
 
+  /// Capture / special-move effects.
+  late final AnimationController _fx = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+  BoardFx? _fxData;
+  BoardFx? _queuedFx;
+  int? _pendingVictimSq;
+  int _pendingVictim = 0;
+  bool _animKnight = false;
+  int? _rookFrom;
+  int? _rookTo;
+
+  /// Checkmate: the mated king topples over.
+  late final AnimationController _topple = AnimationController(vsync: this, duration: const Duration(milliseconds: 1300));
+  int? _toppleSq;
+
   @override
   void initState() {
     super.initState();
@@ -100,6 +115,103 @@ class _ChessBoardViewState extends ConsumerState<ChessBoardView> with TickerProv
     }
   }
 
+  Offset _screenDir(int from, int to) {
+    Offset center(int sq) {
+      final f = Sq.file(sq), r = Sq.rank(sq);
+      final col = widget.orientation == Side.white ? f : 7 - f;
+      final row = widget.orientation == Side.white ? 7 - r : r;
+      return Offset(col.toDouble(), row.toDouble());
+    }
+
+    final d = center(to) - center(from);
+    return d.distance == 0 ? Offset.zero : d / d.distance;
+  }
+
+  /// Works out which effect the move deserves and queues it.
+  void _queueFx(Position before, Move lm, {required bool startNow}) {
+    final mover = before.board[lm.from];
+    final kind = Piece.kindOf(mover);
+    var victimSq = lm.to;
+    var victim = before.board[lm.to];
+    FxKind? fxKind;
+    var trails = const <(int, int)>[];
+    if (victim == 0 && kind == PieceKind.pawn && Sq.file(lm.from) != Sq.file(lm.to)) {
+      victimSq = Sq.at(Sq.file(lm.to), Sq.rank(lm.from));
+      victim = before.board[victimSq];
+      fxKind = FxKind.enPassantGhost;
+    } else if (victim != 0) {
+      fxKind = BoardFx.forAttacker(kind);
+    } else if (lm.promotion != 0) {
+      fxKind = FxKind.promotionBeam;
+    } else if (kind == PieceKind.king && (Sq.file(lm.from) - Sq.file(lm.to)).abs() == 2) {
+      final kingSide = Sq.file(lm.to) == 6;
+      final rank = Sq.rank(lm.from);
+      fxKind = FxKind.castleTrail;
+      trails = [(lm.from, lm.to), (Sq.at(kingSide ? 7 : 0, rank), Sq.at(kingSide ? 5 : 3, rank))];
+    }
+    if (fxKind == null) {
+      if (widget.position.isCheckmate) _startTopple(delayMs: startNow ? 0 : ref.read(settingsProvider).animationMs);
+      return;
+    }
+    _queuedFx = BoardFx(
+      kind: fxKind,
+      square: victimSq,
+      victim: victim,
+      direction: _screenDir(lm.from, lm.to),
+      intensity: victim == 0 ? 1 : BoardFx.intensityFor(Piece.kindOf(victim)),
+      trails: trails,
+    );
+    if (victim != 0 && victimSq == lm.to) {
+      // Keep the victim visible under the attacker until impact.
+      _pendingVictimSq = victimSq;
+      _pendingVictim = victim;
+    } else {
+      _pendingVictimSq = null;
+      _pendingVictim = 0;
+    }
+    if (startNow) _startQueuedFx();
+  }
+
+  void _startQueuedFx() {
+    final fx = _queuedFx;
+    if (fx == null) return;
+    _queuedFx = null;
+    final settings = ref.read(settingsProvider);
+    final full = settings.captureEffects >= 2;
+    if (settings.haptics && fx.victim != 0) {
+      if (fx.intensity >= 2.2) {
+        HapticFeedback.heavyImpact();
+        if (fx.intensity >= 3) Future.delayed(const Duration(milliseconds: 140), HapticFeedback.heavyImpact);
+      } else if (fx.intensity >= 1.6) {
+        HapticFeedback.mediumImpact();
+      } else {
+        HapticFeedback.lightImpact();
+      }
+    }
+    setState(() {
+      _fxData = fx;
+      _pendingVictimSq = null;
+      _pendingVictim = 0;
+    });
+    _fx.duration = Duration(milliseconds: full ? 950 : 560);
+    _fx.forward(from: 0).whenComplete(() {
+      if (mounted) setState(() => _fxData = null);
+    });
+    if (widget.position.isCheckmate) _startTopple(delayMs: 250);
+  }
+
+  void _startTopple({int delayMs = 0}) {
+    final sq = widget.position.kingSquare(widget.position.turn);
+    Future.delayed(Duration(milliseconds: delayMs), () {
+      if (!mounted || !widget.position.isCheckmate) return;
+      setState(() => _toppleSq = sq);
+      final full = ref.read(settingsProvider).captureEffects >= 2;
+      _topple.duration = Duration(milliseconds: full ? 1300 : 700);
+      _topple.forward(from: 0);
+      if (ref.read(settingsProvider).haptics) HapticFeedback.heavyImpact();
+    });
+  }
+
   @override
   void didUpdateWidget(covariant ChessBoardView old) {
     super.didUpdateWidget(old);
@@ -107,20 +219,43 @@ class _ChessBoardViewState extends ConsumerState<ChessBoardView> with TickerProv
       _selected = null;
       _dangerSquares = const {};
       _shakeSq = null;
+      _toppleSq = null;
+      _topple.value = 0;
       final lm = widget.lastMove;
       final justPlayed = lm != null &&
           (old.position.board[lm.to] != widget.position.board[lm.to] ||
               old.position.board[lm.from] != widget.position.board[lm.from]);
+      final settings = ref.read(settingsProvider);
+      final effects = widget.animate && justPlayed && lm != old.lastMove && settings.captureEffects > 0;
+      var moveAnimating = false;
       if (widget.animate && lm != null && lm != old.lastMove && justPlayed && !_skipNextAnimation) {
-        final ms = ref.read(settingsProvider).animationMs;
+        final ms = settings.animationMs;
         if (ms > 0) {
-          _anim.duration = Duration(milliseconds: ms);
+          moveAnimating = true;
+          final kind = Piece.kindOf(old.position.board[lm.from]);
+          _animKnight = kind == PieceKind.knight && settings.captureEffects > 0;
+          _anim.duration = Duration(milliseconds: _animKnight ? (ms * 1.5).round() : ms);
           _animFrom = lm.from;
           _animTo = lm.to;
+          if (kind == PieceKind.king && (Sq.file(lm.from) - Sq.file(lm.to)).abs() == 2) {
+            final kingSide = Sq.file(lm.to) == 6;
+            final rank = Sq.rank(lm.from);
+            _rookFrom = Sq.at(kingSide ? 7 : 0, rank);
+            _rookTo = Sq.at(kingSide ? 5 : 3, rank);
+          } else {
+            _rookFrom = _rookTo = null;
+          }
           _anim.forward(from: 0).whenComplete(() {
-            if (mounted) setState(() => _animFrom = _animTo = null);
+            if (!mounted) return;
+            setState(() => _animFrom = _animTo = _rookFrom = _rookTo = null);
+            _startQueuedFx();
           });
         }
+      }
+      if (effects) {
+        _queueFx(old.position, lm, startNow: !moveAnimating);
+      } else if (widget.position.isCheckmate && widget.animate) {
+        _startTopple(delayMs: moveAnimating ? settings.animationMs : 0);
       }
       _skipNextAnimation = false;
       _syncCheckPulse();
@@ -133,6 +268,8 @@ class _ChessBoardViewState extends ConsumerState<ChessBoardView> with TickerProv
     _checkPulse.dispose();
     _shake.dispose();
     _danger.dispose();
+    _fx.dispose();
+    _topple.dispose();
     super.dispose();
   }
 
@@ -333,11 +470,58 @@ class _ChessBoardViewState extends ConsumerState<ChessBoardView> with TickerProv
             ),
         ];
 
+        if (_pendingVictimSq != null && _pendingVictim != 0) {
+          final o = _squareOrigin(_pendingVictimSq!, size);
+          children.add(Positioned(left: o.dx, top: o.dy, width: s, height: s, child: piece(_pendingVictim)));
+        }
+        if (_toppleSq != null) {
+          children.add(Positioned.fill(
+            child: IgnorePointer(
+              child: AnimatedBuilder(
+                animation: _topple,
+                builder: (_, __) => ColoredBox(
+                  color: Colors.black.withValues(alpha: 0.38 * Curves.easeOut.transform(_topple.value)),
+                ),
+              ),
+            ),
+          ));
+        }
         for (var sq = 0; sq < 64; sq++) {
           final p = pos.board[sq];
           if (p == 0) continue;
           if (sq == _dragFrom && _dragPos != null) continue;
           if (sq == _animTo && _animFrom != null) continue;
+          if (sq == _rookTo && _rookFrom != null && _animFrom != null) continue;
+          if (sq == _toppleSq) {
+            final o = _squareOrigin(sq, size);
+            final fileCol = o.dx / s;
+            final dirSign = fileCol < 3.5 ? -1.0 : 1.0;
+            children.add(Positioned(
+              left: o.dx,
+              top: o.dy,
+              width: s,
+              height: s,
+              child: AnimatedBuilder(
+                animation: _topple,
+                builder: (context, child) {
+                  final v = _topple.value;
+                  // Wobble, then fall over with a small bounce.
+                  final wobble = v < 0.3 ? math.sin(v / 0.3 * math.pi * 3) * 0.12 * (1 - v / 0.3) : 0.0;
+                  final fall = Curves.bounceOut.transform(((v - 0.3) / 0.7).clamp(0.0, 1.0));
+                  return Transform.translate(
+                    offset: Offset(dirSign * fall * s * 0.18, fall * s * 0.08),
+                    child: Transform.rotate(
+                      angle: dirSign * (wobble + fall * 1.45),
+                      alignment: Alignment.bottomCenter,
+                      child: child,
+                    ),
+                  );
+                },
+                child: piece(p),
+              ),
+            ));
+            continue;
+          }
           final o = _squareOrigin(sq, size);
           Widget w = piece(p);
           if (sq == _shakeSq) {
@@ -363,12 +547,64 @@ class _ChessBoardViewState extends ConsumerState<ChessBoardView> with TickerProv
               animation: _anim,
               builder: (context, child) {
                 final t = Curves.easeOutCubic.transform(_anim.value);
-                final o = Offset.lerp(a, b, t)!;
-                return Positioned(left: o.dx, top: o.dy, width: s, height: s, child: child!);
+                var o = Offset.lerp(a, b, t)!;
+                var scale = 1.0;
+                if (_animKnight) {
+                  // The knight leaps in an arc.
+                  final lin = Curves.easeInOut.transform(_anim.value);
+                  o = Offset.lerp(a, b, lin)! - Offset(0, math.sin(math.pi * lin) * s * 0.7);
+                  scale = 1 + 0.25 * math.sin(math.pi * lin);
+                }
+                return Positioned(
+                  left: o.dx,
+                  top: o.dy,
+                  width: s,
+                  height: s,
+                  child: Transform.scale(scale: scale, child: child!),
+                );
               },
               child: piece(p),
             ));
           }
+          if (_rookFrom != null && _rookTo != null) {
+            final rp = pos.board[_rookTo!];
+            if (rp != 0) {
+              final ra = _squareOrigin(_rookFrom!, size);
+              final rb = _squareOrigin(_rookTo!, size);
+              children.add(AnimatedBuilder(
+                animation: _anim,
+                builder: (context, child) {
+                  final t = Curves.easeOutCubic.transform(_anim.value);
+                  final o = Offset.lerp(ra, rb, t)!;
+                  return Positioned(left: o.dx, top: o.dy, width: s, height: s, child: child!);
+                },
+                child: piece(rp),
+              ));
+            }
+          }
+        }
+
+        if (_fxData != null) {
+          final fx = _fxData!;
+          final strength = settings.captureEffects >= 2 ? 1.0 : 0.6;
+          children.add(Positioned.fill(
+            child: IgnorePointer(
+              child: AnimatedBuilder(
+                animation: _fx,
+                builder: (context, _) => Stack(
+                  clipBehavior: Clip.none,
+                  children: buildFxLayer(
+                    fx: fx,
+                    t: _fx.value,
+                    s: s,
+                    rectOf: (sq) => _rectFor(sq, s, widget.orientation),
+                    assetOf: (p) => pieces.asset(Piece.assetCode(p)),
+                    strength: strength,
+                  ),
+                ),
+              ),
+            ),
+          ));
         }
 
         if (legalTargets.isNotEmpty) {
@@ -453,7 +689,17 @@ class _ChessBoardViewState extends ConsumerState<ChessBoardView> with TickerProv
                 _dragFrom = null;
                 _dragPos = null;
               }),
-              child: Stack(clipBehavior: Clip.none, children: children),
+              child: AnimatedBuilder(
+                animation: _fx,
+                builder: (context, child) {
+                  final fx = _fxData;
+                  if (fx == null || fx.kind != FxKind.rookShatter || settings.captureEffects < 2) return child!;
+                  final t = _fx.value;
+                  final dx = t < 0.45 ? math.sin(t * 70) * (1 - t / 0.45) * s * 0.05 * fx.intensity : 0.0;
+                  return Transform.translate(offset: Offset(dx, 0), child: child);
+                },
+                child: Stack(clipBehavior: Clip.none, children: children),
+              ),
             ),
           ),
         );

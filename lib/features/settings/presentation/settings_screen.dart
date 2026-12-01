@@ -169,6 +169,26 @@ class SettingsScreen extends ConsumerWidget {
               value: s.autoQueen,
               onChanged: (v) => c.update((x) => x.copyWith(autoQueen: v)),
             ),
+            const ListTile(
+              leading: Icon(Icons.auto_fix_high_rounded),
+              title: Text('Capture effects'),
+              subtitle: Text('Animations for captures, checkmate, castling and promotion'),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: SizedBox(
+                width: double.infinity,
+                child: SegmentedButton<int>(
+                  segments: const [
+                    ButtonSegment(value: 0, label: Text('Off')),
+                    ButtonSegment(value: 1, label: Text('Subtle')),
+                    ButtonSegment(value: 2, label: Text('Full')),
+                  ],
+                  selected: {s.captureEffects},
+                  onSelectionChanged: (v) => c.update((x) => x.copyWith(captureEffects: v.first)),
+                ),
+              ),
+            ),
             ListTile(
               leading: const Icon(Icons.animation_rounded),
               title: const Text('Piece animation'),
@@ -230,6 +250,31 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ]),
           group('Data', [
+            ListTile(
+              leading: const Icon(Icons.delete_sweep_rounded),
+              title: const Text('Delete saved games'),
+              subtitle: Text('${ref.watch(gamesProvider).length} saved · frees storage, keeps your stats'),
+              onTap: () async {
+                final ok = await showDialog<bool>(
+                  context: context,
+                  builder: (ctx) => AlertDialog(
+                    title: const Text('Delete all saved games?'),
+                    content: const Text('Games and their analyses are removed. Rating, stats, lessons and achievements are kept.'),
+                    actions: [
+                      TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+                      FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),
+                    ],
+                  ),
+                );
+                if (ok == true) {
+                  final n = await ref.read(gameRepositoryProvider).deleteAll();
+                  ref.invalidate(gamesProvider);
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Deleted $n saved games')));
+                  }
+                }
+              },
+            ),
             ListTile(
               leading: const Icon(Icons.restart_alt_rounded, color: AppColors.danger),
               title: const Text('Reset all progress'),

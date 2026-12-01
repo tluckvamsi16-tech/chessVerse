@@ -27,8 +27,33 @@ class _MatchHistoryScreenState extends ConsumerState<MatchHistoryScreen> {
   Widget build(BuildContext context) {
     final all = ref.watch(gamesProvider);
     final games = _filter == null ? all : all.where((g) => g.mode == _filter).toList();
+    Future<void> deleteAll() async {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Delete all saved games?'),
+          content: Text('This removes ${all.length} game${all.length == 1 ? '' : 's'} and their analyses to free up storage. '
+              'Your rating, stats and achievements are kept.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete all')),
+          ],
+        ),
+      );
+      if (ok != true) return;
+      final n = await ref.read(gameRepositoryProvider).deleteAll();
+      ref.invalidate(gamesProvider);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Deleted $n game${n == 1 ? '' : 's'}')));
+      }
+    }
+
     return AppScaffold(
       title: widget.pickForAnalysis ? 'Choose a game' : 'Match History',
+      actions: [
+        if (all.isNotEmpty)
+          IconButton(tooltip: 'Delete all games', onPressed: deleteAll, icon: const Icon(Icons.delete_sweep_rounded)),
+      ],
       body: Column(
         children: [
           Padding(
@@ -59,22 +84,40 @@ class _MatchHistoryScreenState extends ConsumerState<MatchHistoryScreen> {
                     title: 'No games yet',
                     message: 'Finished games are saved here automatically so you can replay and analyze them.',
                   )
-                : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-                    itemCount: games.length,
-                    itemBuilder: (context, i) => EntranceFade(
-                      index: i,
-                      child: _GameTile(
-                        record: games[i],
-                        onDelete: () async {
-                          await ref.read(gameRepositoryProvider).delete(games[i].id);
-                          ref.invalidate(gamesProvider);
-                        },
+                : Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.swipe_left_rounded, size: 16),
+                            const SizedBox(width: 6),
+                            Text('Swipe a game left to delete it', style: Theme.of(context).textTheme.labelSmall),
+                          ],
+                        ),
                       ),
-                    ),
+                      Expanded(child: _list(games)),
+                    ],
                   ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _list(List<GameRecord> games) {
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+      itemCount: games.length,
+      itemBuilder: (context, i) => EntranceFade(
+        index: i,
+        child: _GameTile(
+          record: games[i],
+          onDelete: () async {
+            await ref.read(gameRepositoryProvider).delete(games[i].id);
+            ref.invalidate(gamesProvider);
+          },
+        ),
       ),
     );
   }

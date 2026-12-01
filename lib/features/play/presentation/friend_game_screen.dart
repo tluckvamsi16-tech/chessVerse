@@ -60,7 +60,7 @@ class _FriendGameScreenState extends ConsumerState<FriendGameScreen> {
     ref.invalidate(gamesProvider);
     ref.read(profileProvider.notifier).recordFriendGame();
     HapticFeedback.heavyImpact();
-    await Future.delayed(const Duration(milliseconds: 500));
+    await Future.delayed(const Duration(milliseconds: 1700));
     if (!mounted) return;
     final w = c.game.winner;
     final action = await showGameOverDialog(

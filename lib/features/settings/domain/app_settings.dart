@@ -17,6 +17,7 @@ class AppSettings {
     this.pnpAutoFlip = true,
     this.pnpHandoffScreen = false,
     this.glassEffects = false,
+    this.captureEffects = 2,
   });
 
   final ThemeMode themeMode;
@@ -35,6 +36,9 @@ class AppSettings {
   final bool pnpHandoffScreen;
   final bool glassEffects;
 
+  /// 0 = off, 1 = subtle, 2 = full capture & special-move animations.
+  final int captureEffects;
+
   AppSettings copyWith({
     ThemeMode? themeMode,
     String? boardTheme,
@@ -51,6 +55,7 @@ class AppSettings {
     bool? pnpAutoFlip,
     bool? pnpHandoffScreen,
     bool? glassEffects,
+    int? captureEffects,
   }) =>
       AppSettings(
         themeMode: themeMode ?? this.themeMode,
@@ -68,6 +73,7 @@ class AppSettings {
         pnpAutoFlip: pnpAutoFlip ?? this.pnpAutoFlip,
         pnpHandoffScreen: pnpHandoffScreen ?? this.pnpHandoffScreen,
         glassEffects: glassEffects ?? this.glassEffects,
+        captureEffects: captureEffects ?? this.captureEffects,
       );
 
   Map<String, dynamic> toJson() => {
@@ -86,6 +92,7 @@ class AppSettings {
         'pnpAutoFlip': pnpAutoFlip,
         'pnpHandoffScreen': pnpHandoffScreen,
         'glassEffects': glassEffects,
+        'captureEffects': captureEffects,
       };
 
   factory AppSettings.fromJson(Map<String, dynamic> j) {
@@ -107,6 +114,7 @@ class AppSettings {
       pnpAutoFlip: v('pnpAutoFlip', d.pnpAutoFlip),
       pnpHandoffScreen: v('pnpHandoffScreen', d.pnpHandoffScreen),
       glassEffects: v('glassEffects', d.glassEffects),
+      captureEffects: v<int>('captureEffects', d.captureEffects).clamp(0, 2),
     );
   }
 }

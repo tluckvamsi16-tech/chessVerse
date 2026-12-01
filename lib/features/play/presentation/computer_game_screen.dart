@@ -84,7 +84,7 @@ class _ComputerGameScreenState extends ConsumerState<ComputerGameScreen> {
     ref.invalidate(gamesProvider);
     widget.onFinished?.call(score);
     HapticFeedback.heavyImpact();
-    await Future.delayed(const Duration(milliseconds: 600));
+    await Future.delayed(const Duration(milliseconds: 1700));
     if (!mounted) return;
     final won = score == 1 ? true : (score == 0 ? false : null);
     final status = c.game.status;

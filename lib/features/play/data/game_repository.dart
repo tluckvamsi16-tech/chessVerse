@@ -28,6 +28,14 @@ class GameRepository {
     await _store.delete(LocalStore.analysisBox, id);
   }
 
+  /// Deletes every saved game and cached analysis (profile stats are kept).
+  Future<int> deleteAll() async {
+    final n = _store.box(LocalStore.gamesBox).length;
+    await _store.box(LocalStore.gamesBox).clear();
+    await _store.box(LocalStore.analysisBox).clear();
+    return n;
+  }
+
   GameAnalysis? analysisFor(String id) {
     final j = _store.readJson(LocalStore.analysisBox, id);
     if (j == null) return null;
